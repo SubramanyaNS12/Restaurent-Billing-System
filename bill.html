@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCE Canteen - Billing System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {},
+        }
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-light: #f8fafc; /* slate-50 */
+            --bg-dark: #0f172a; /* slate-900 */
+            --card-light: #ffffff;
+            --card-dark: #1e293b; /* slate-800 */
+            --text-light: #0f172a;
+            --text-dark: #e2e8f0; /* slate-200 */
+            --text-muted-light: #64748b; /* slate-500 */
+            --text-muted-dark: #94a3b8; /* slate-400 */
+            --border-light: #e2e8f0; /* slate-200 */
+            --border-dark: #334155; /* slate-700 */
+            --primary: #3b82f6; /* blue-500 */
+            --primary-hover: #2563eb; /* blue-600 */
+        }
+        html.dark {
+            color-scheme: dark;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .nav-link {
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* Toggle Switch Styles */
+        .toggle-checkbox:checked + .toggle-label { background-color: var(--primary); }
+        .toggle-checkbox:checked + .toggle-label .toggle-ball { transform: translateX(24px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-200">
+
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar" class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col fixed inset-y-0 left-0 z-30 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+                <h1 class="text-2xl font-bold text-blue-500">MCE Canteen</h1>
+            </div>
+            <ul class="flex-grow p-4 space-y-2">
+                <li><a href="#home" class="nav-link flex items-center p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">Home</a></li>
+                <li><a href="#history" class="nav-link flex items-center p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">Billing History</a></li>
+                <li><a href="#alter" class="nav-link flex items-center p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">Alter Menu</a></li>
+                <li><a href="#overview" class="nav-link flex items-center p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">Overview</a></li>
+                <li><a href="#contact" class="nav-link flex items-center p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">Contact Us</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col">
+            <!-- Header -->
+            <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 p-4 flex justify-between items-center">
+                <div class="flex items-center">
+                     <!-- Hamburger Menu Button -->
+                    <button id="menu-toggle-btn" class="lg:hidden mr-4 text-slate-600 dark:text-slate-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-semibold">Welcome, Cashier!</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Malnad college of engineering, salgame road, hassan, 573202</p>
+                    </div>
+                </div>
+                <!-- Dark Mode Toggle -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm font-medium">Dark Mode</span>
+                    <input type="checkbox" id="theme-toggle" class="toggle-checkbox hidden">
+                    <label for="theme-toggle" class="toggle-label w-12 h-6 rounded-full bg-slate-300 dark:bg-slate-700 relative cursor-pointer transition-colors">
+                        <div class="toggle-ball w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+                    </label>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-6">
+                <!-- Page: Home/Billing -->
+                <div id="home" class="page">
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Menu Items -->
+                        <div class="w-full lg:w-3/5">
+                            <div id="menu-categories" class="space-y-4"></div>
+                        </div>
+                        <!-- Current Bill -->
+                        <div class="w-full lg:w-2/5">
+                            <div class="bg-white dark:bg-slate-800 shadow-lg rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sticky top-6">
+                                <div class="p-6 flex-grow">
+                                    <h3 class="text-2xl font-bold mb-4 border-b border-slate-200 dark:border-slate-700 pb-4">Current Order</h3>
+                                    <div id="order-items-container" class="overflow-y-auto max-h-[calc(100vh-450px)] pr-2">
+                                        <p id="empty-order-message" class="text-slate-400 text-center py-10">Your order is empty.</p>
+                                    </div>
+                                </div>
+                                <div class="p-6 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 rounded-b-xl">
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between text-md"><span>Subtotal</span><span id="subtotal" class="font-medium">₹0.00</span></div>
+                                        <div class="flex justify-between text-md"><span>GST (18%)</span><span id="gst" class="font-medium">₹0.00</span></div>
+                                        <div class="flex justify-between text-2xl font-bold text-blue-500 pt-2 border-t border-slate-200 dark:border-slate-600"><span>Total</span><span id="total">₹0</span></div>
+                                    </div>
+                                    <button id="print-bill-btn" class="w-full mt-6 py-3 px-4 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed">Print Bill</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page: Billing History -->
+                <div id="history" class="page">
+                    <h2 class="text-3xl font-bold mb-6">Billing History</h2>
+                    <input type="text" id="history-search" placeholder="Search by Bill ID..." class="w-full p-3 mb-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                    <div id="billing-history-container" class="space-y-4"></div>
+                </div>
+
+                <!-- Page: Alter Menu -->
+                <div id="alter" class="page">
+                     <h2 class="text-3xl font-bold mb-6">Alter Menu</h2>
+                     <!-- Add new dish form -->
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md mb-8 border border-slate-200 dark:border-slate-700">
+                        <h3 class="text-xl font-semibold mb-4">Add New Dish</h3>
+                        <form id="add-dish-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                            <div class="w-full">
+                                <label for="dish-name" class="block text-sm font-medium text-slate-500 dark:text-slate-400">Dish Name</label>
+                                <input type="text" id="dish-name" required class="mt-1 w-full p-2 rounded-md bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600">
+                            </div>
+                            <div>
+                                <label for="dish-price" class="block text-sm font-medium text-slate-500 dark:text-slate-400">Price (₹)</label>
+                                <input type="number" id="dish-price" required min="0" class="mt-1 w-full p-2 rounded-md bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600">
+                            </div>
+                            <div>
+                                <label for="dish-category" class="block text-sm font-medium text-slate-500 dark:text-slate-400">Category</label>
+                                <input type="text" id="dish-category" required class="mt-1 w-full p-2 rounded-md bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600" placeholder="e.g. South Indian">
+                            </div>
+                            <button type="submit" class="bg-blue-500 text-white p-2 rounded-md font-semibold hover:bg-blue-600 transition-colors h-10">Add Dish</button>
+                        </form>
+                    </div>
+                    <!-- Existing dishes table -->
+                    <div id="alter-menu-container" class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-md border border-slate-200 dark:border-slate-700">
+                        <table class="w-full">
+                            <thead class="border-b border-slate-200 dark:border-slate-700">
+                                <tr>
+                                    <th class="p-3 text-left font-semibold">Name</th>
+                                    <th class="p-3 text-left font-semibold">Price</th>
+                                    <th class="p-3 text-left font-semibold">Category</th>
+                                    <th class="p-3 text-right font-semibold">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menu-editor-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Page: Overview -->
+                <div id="overview" class="page">
+                     <h2 class="text-3xl font-bold mb-6">Sales Overview</h2>
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                         <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md border border-slate-200 dark:border-slate-700">
+                             <h3 class="text-lg font-semibold text-slate-500 dark:text-slate-400">Total Customers</h3>
+                             <p id="total-customers" class="text-4xl font-bold mt-2">0</p>
+                         </div>
+                         <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md border border-slate-200 dark:border-slate-700">
+                             <h3 class="text-lg font-semibold text-slate-500 dark:text-slate-400">Total Revenue</h3>
+                             <p id="total-revenue" class="text-4xl font-bold mt-2">₹0</p>
+                         </div>
+                     </div>
+                     <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md border border-slate-200 dark:border-slate-700">
+                        <div class="flex border-b border-slate-200 dark:border-slate-700 mb-4">
+                            <button data-period="today" class="overview-period-btn p-3 font-semibold border-b-2 border-blue-500 text-blue-500">Today</button>
+                            <button data-period="weekly" class="overview-period-btn p-3 font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">Weekly</button>
+                            <button data-period="monthly" class="overview-period-btn p-3 font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">Monthly</button>
+                            <button data-period="annually" class="overview-period-btn p-3 font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">Annually</button>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold">Sales for <span id="selected-period">Today</span></h3>
+                            <div class="flex gap-6 mt-4">
+                                <div class="flex-1">
+                                    <p class="text-slate-500 dark:text-slate-400">Customers</p>
+                                    <p id="period-customers" class="text-2xl font-bold">0</p>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-slate-500 dark:text-slate-400">Revenue</p>
+                                    <p id="period-revenue" class="text-2xl font-bold">₹0</p>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                </div>
+
+                <!-- Page: Contact Us -->
+                <div id="contact" class="page">
+                    <h2 class="text-3xl font-bold mb-6">Contact Us</h2>
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-md space-y-4 border border-slate-200 dark:border-slate-700">
+                        <p><strong>Restaurant:</strong> MCE Canteen</p>
+                        <p><strong>Email:</strong> mcecanteen2025@gmail.com</p>
+                        <p><strong>Phone:</strong> 8050316075</p>
+                        <p><strong>Address:</strong> Malnad college of engineering, salgame road, hassan, 573202</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Overlay for mobile menu -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"></div>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal-container" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden" style="--bg-light: #fff; --bg-dark: #fff; --text-light: #000; --text-dark: #000;">
+        <div id="receipt-modal" class="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm text-sm text-black">
+        </div>
+    </div>
+
+
+    <script>
+        // --- DATA INITIALIZATION ---
+        const initialMenu = [
+            { id: 1, name: "Masala Dosa", price: 60, category: 'South Indian' },
+            { id: 2, name: "Idli Vada", price: 40, category: 'South Indian' },
+            { id: 3, name: "Set Dosa", price: 50, category: 'South Indian' },
+            { id: 4, name: "Poori Sagu", price: 45, category: 'South Indian' },
+            { id: 5, name: "Paneer Butter Masala", price: 180, category: 'North Indian' },
+            { id: 6, "name": "Veg Korma", "price": 140, "category": "North Indian" },
+            { id: 7, "name": "Dal Fry", "price": 120, "category": "North Indian" },
+            { id: 8, "name": "Naan", "price": 40, "category": "Breads" },
+            { id: 9, "name": "Roti", "price": 30, "category": "Breads" },
+            { id: 10, "name": "Veg Fried Rice", "price": 130, "category": "Chinese" },
+            { id: 11, "name": "Gobi Manchurian", "price": 120, "category": "Chinese" },
+            { id: 12, "name": "Veg Noodles", "price": 130, "category": "Chinese" },
+            { id: 13, "name": "Filter Coffee", "price": 25, "category": "Beverages" },
+            { id: 14, "name": "Tea", "price": 20, "category": "Beverages" },
+            { id: 15, "name": "Lassi", "price": 60, "category": "Beverages" },
+            { id: 16, "name": "Gulab Jamun", "price": 40, "category": "Desserts" },
+            { id: 17, "name": "Ice Cream", "price": 50, "category": "Desserts" }
+        ];
+
+        let menuItems = JSON.parse(localStorage.getItem('menuItems')) || initialMenu;
+        let billingHistory = JSON.parse(localStorage.getItem('billingHistory')) || [];
+        let currentOrder = {};
+
+        // --- DOM ELEMENTS ---
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const themeToggle = document.getElementById('theme-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const menuToggleBtn = document.getElementById('menu-toggle-btn');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const menuCategoriesEl = document.getElementById('menu-categories');
+        const orderItemsContainer = document.getElementById('order-items-container');
+        const menuEditorBody = document.getElementById('menu-editor-body');
+
+        // --- APP LOGIC ---
+
+        // 1. THEME MANAGEMENT
+        const applyTheme = (theme) => {
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeToggle.checked = true;
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeToggle.checked = false;
+            }
+        };
+        themeToggle.addEventListener('change', (e) => {
+            const newTheme = e.target.checked ? 'dark' : 'light';
+            localStorage.setItem('theme', newTheme);
+            applyTheme(newTheme);
+        });
+
+        // 2. RESPONSIVE SIDEBAR
+        const toggleMenu = () => {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        };
+
+        menuToggleBtn.addEventListener('click', toggleMenu);
+        sidebarOverlay.addEventListener('click', toggleMenu);
+
+
+        // 3. PAGE NAVIGATION
+        const showPage = (pageId) => {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId)?.classList.add('active');
+
+            navLinks.forEach(link => {
+                link.classList.remove('active', 'bg-blue-500', 'text-white', 'dark:bg-blue-600');
+                if (link.hash === `#${pageId}`) {
+                    link.classList.add('active', 'bg-blue-500', 'text-white', 'dark:bg-blue-600');
+                }
+            });
+            // Re-render relevant page content on navigation
+            if (pageId === 'history') renderBillingHistory();
+            if (pageId === 'alter') renderMenuEditor();
+            if (pageId === 'overview') renderOverview();
+        };
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = e.target.closest('a').hash.substring(1);
+                window.location.hash = pageId;
+                showPage(pageId);
+                 if (window.innerWidth < 1024) { // lg breakpoint
+                    toggleMenu();
+                }
+            });
+        });
+
+        // 4. HOME / BILLING PAGE
+        const renderMenu = () => {
+            const categories = [...new Set(menuItems.map(item => item.category))];
+            
+            menuCategoriesEl.innerHTML = categories.map(category => `
+                <div class="category-group mb-4">
+                    <button class="category-header w-full flex justify-between items-center text-left bg-white dark:bg-slate-800 p-4 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
+                        <h3 class="text-xl font-bold">${category}</h3>
+                        <svg class="category-arrow w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="dishes-container hidden mt-2 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            ${menuItems.filter(item => item.category === category).map(item => `
+                                <div class="menu-item bg-white dark:bg-slate-800 p-4 rounded-lg shadow-md cursor-pointer hover:shadow-lg hover:scale-105 transition-transform duration-200 flex flex-col justify-between border border-slate-200 dark:border-slate-700" data-id="${item.id}">
+                                    <h4 class="font-semibold text-lg">${item.name}</h4>
+                                    <p class="text-slate-500 dark:text-slate-400 mt-2">₹${item.price.toFixed(2)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        menuCategoriesEl.addEventListener('click', (e) => {
+            const categoryHeader = e.target.closest('.category-header');
+            const menuItem = e.target.closest('.menu-item');
+
+            if (categoryHeader) {
+                const container = categoryHeader.nextElementSibling;
+                const arrow = categoryHeader.querySelector('.category-arrow');
+                container.classList.toggle('hidden');
+                arrow.classList.toggle('rotate-180');
+            }
+
+            if (menuItem) {
+                const item = menuItems.find(i => i.id == menuItem.dataset.id);
+                if (item) addItemToOrder(item);
+            }
+        });
+
+        const addItemToOrder = (item) => {
+            if (currentOrder[item.id]) {
+                currentOrder[item.id].quantity++;
+            } else {
+                currentOrder[item.id] = { ...item, quantity: 1 };
+            }
+            updateOrderDisplay();
+        };
+
+        const updateOrderDisplay = () => {
+            const orderContainer = document.getElementById('order-items-container');
+            
+            if (Object.keys(currentOrder).length === 0) {
+                orderContainer.innerHTML = `<p id="empty-order-message" class="text-slate-400 text-center py-10">Your order is empty.</p>`;
+            } else {
+                orderContainer.innerHTML = Object.values(currentOrder).map(item => `
+                    <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg mb-2">
+                        <div>
+                            <p class="font-semibold">${item.name}</p>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">₹${item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button class="quantity-change text-lg font-bold text-red-500" data-id="${item.id}" data-change="-1">-</button>
+                            <span class="font-medium text-lg">${item.quantity}</span>
+                            <button class="quantity-change text-lg font-bold text-green-500" data-id="${item.id}" data-change="1">+</button>
+                        </div>
+                        <span class="font-bold w-20 text-right">₹${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                `).join('');
+            }
+            
+            calculateBill();
+        };
+
+        orderItemsContainer.addEventListener('click', (e) => {
+            const quantityButton = e.target.closest('.quantity-change');
+            if (!quantityButton) return;
+
+            const itemId = parseInt(quantityButton.dataset.id);
+            const change = parseInt(quantityButton.dataset.change);
+            if (currentOrder[itemId]) {
+                currentOrder[itemId].quantity += change;
+                if (currentOrder[itemId].quantity <= 0) {
+                    delete currentOrder[itemId];
+                }
+            }
+            updateOrderDisplay();
+        });
+
+
+        const calculateBill = () => {
+            const subtotal = Object.values(currentOrder).reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const gst = subtotal * 0.18;
+            const total = Math.round(subtotal + gst);
+
+            document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('gst').textContent = `₹${gst.toFixed(2)}`;
+            document.getElementById('total').textContent = `₹${total}`;
+            document.getElementById('print-bill-btn').disabled = Object.keys(currentOrder).length === 0;
+        };
+
+        
+        const printBill = () => {
+            if (Object.keys(currentOrder).length === 0) return;
+
+            const subtotal = Object.values(currentOrder).reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const gst = subtotal * 0.18;
+            const total = Math.round(subtotal + gst);
+
+            const bill = {
+                id: `MCE-${Date.now()}`,
+                date: new Date().toISOString(),
+                items: Object.values(currentOrder),
+                subtotal: subtotal,
+                gst: gst,
+                total: total
+            };
+
+            billingHistory.push(bill);
+            localStorage.setItem('billingHistory', JSON.stringify(billingHistory));
+            
+            showReceipt(bill);
+            
+            // Reset for next order
+            currentOrder = {};
+            updateOrderDisplay();
+            renderOverview(); // Update overview stats
+        };
+
+        document.getElementById('print-bill-btn').addEventListener('click', printBill);
+
+        const showReceipt = (bill) => {
+            const modal = document.getElementById('receipt-modal');
+            const modalContainer = document.getElementById('receipt-modal-container');
+            
+            modal.innerHTML = `
+                <div class="text-center mb-6">
+                    <h2 class="text-xl font-bold">MCE Canteen</h2>
+                    <p>Malnad college of engineering, hassan</p>
+                    <p>Contact: 8050316075 | GSTIN: SAMPLE12345GST</p>
+                    <p>Bill ID: ${bill.id}</p>
+                    <p>Date: ${new Date(bill.date).toLocaleString()}</p>
+                </div>
+                <div class="border-t border-b border-dashed py-4">
+                    <div class="flex justify-between font-bold mb-2">
+                        <span class="w-1/2">Item</span><span class="w-1/4 text-center">Qty</span><span class="w-1/4 text-right">Price</span>
+                    </div>
+                    <div class="space-y-1">
+                        ${bill.items.map(item => `<div class="flex justify-between">
+                            <span class="w-1/2 truncate">${item.name}</span>
+                            <span class="w-1/4 text-center">${item.quantity}</span>
+                            <span class="w-1/4 text-right">₹${(item.price * item.quantity).toFixed(2)}</span>
+                        </div>`).join('')}
+                    </div>
+                </div>
+                <div class="py-4 space-y-2">
+                    <div class="flex justify-between"><span>Subtotal:</span><span>₹${bill.subtotal.toFixed(2)}</span></div>
+                    <div class="flex justify-between"><span>GST (18%):</span><span>₹${bill.gst.toFixed(2)}</span></div>
+                    <div class="flex justify-between font-bold text-lg border-t border-dashed pt-2 mt-2"><span>Total:</span><span>₹${bill.total}</span></div>
+                </div>
+                <div class="text-center mt-4">Thank you!</div>
+                <div class="mt-8 flex space-x-2">
+                    <button id="print-receipt-btn" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600">Print</button>
+                    <button id="close-receipt-btn" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+                </div>
+            `;
+            
+            modalContainer.classList.remove('hidden');
+
+            document.getElementById('close-receipt-btn').onclick = () => modalContainer.classList.add('hidden');
+            document.getElementById('print-receipt-btn').onclick = () => {
+                const printWindow = window.open('', '', 'height=600,width=800');
+                printWindow.document.write('<html><head><title>Print Bill</title>');
+                printWindow.document.write('<style>body{font-family:monospace; font-size: 10pt;} .item-table{width:100%;} .item-table th, .item-table td{padding: 2px 0;} .text-right{text-align:right;} .text-center{text-align:center;} .totals{margin-top:10px;}</style>');
+                printWindow.document.write('</head><body>');
+                printWindow.document.write(modal.innerHTML.replace(/<button.*<\/button>/g, '')); // Remove buttons for printing
+                printWindow.document.write('</body></html>');
+                printWindow.document.close();
+                printWindow.print();
+            };
+        };
+
+        // 5. BILLING HISTORY
+        const renderBillingHistory = (searchTerm = '') => {
+            const container = document.getElementById('billing-history-container');
+            const filteredHistory = billingHistory
+                .filter(bill => bill.id.toLowerCase().includes(searchTerm.toLowerCase()))
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filteredHistory.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 dark:text-slate-400 text-center">No bills found.</p>';
+                return;
+            }
+
+            container.innerHTML = filteredHistory.map(bill => `
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-md border border-slate-200 dark:border-slate-700">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-bold">ID: ${bill.id}</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">${new Date(bill.date).toLocaleString()}</p>
+                        </div>
+                        <div class="text-right">
+                             <p class="text-xl font-bold">₹${bill.total}</p>
+                             <button class="view-bill-btn text-sm text-blue-500 hover:underline" data-bill-id="${bill.id}">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.view-bill-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const bill = billingHistory.find(b => b.id === btn.dataset.billId);
+                    if (bill) showReceipt(bill);
+                };
+            });
+        };
+        document.getElementById('history-search').addEventListener('input', (e) => renderBillingHistory(e.target.value));
+
+        // 6. ALTER MENU
+        const renderMenuEditor = () => {
+            const editorBody = document.getElementById('menu-editor-body');
+            editorBody.innerHTML = menuItems.map(item => `
+                <tr class="border-b border-slate-200 dark:border-slate-700 last:border-b-0">
+                    <td class="p-3"><input type="text" value="${item.name}" data-id="${item.id}" data-field="name" class="menu-edit-input w-full bg-transparent"></td>
+                    <td class="p-3"><input type="number" value="${item.price}" data-id="${item.id}" data-field="price" class="menu-edit-input w-24 bg-transparent"></td>
+                    <td class="p-3"><input type="text" value="${item.category}" data-id="${item.id}" data-field="category" class="menu-edit-input w-full bg-transparent"></td>
+                    <td class="p-3 text-right">
+                        <button class="delete-dish-btn text-red-500 hover:text-red-700 font-semibold" data-id="${item.id}">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // All event listeners are now handled by delegation, so we don't need to attach them here.
+        };
+
+        menuEditorBody.addEventListener('change', (e) => {
+            const input = e.target.closest('.menu-edit-input');
+            if (input) {
+                const id = input.dataset.id;
+                const field = input.dataset.field;
+                const value = input.type === 'number' ? parseFloat(input.value) : input.value;
+                const itemIndex = menuItems.findIndex(i => i.id == id);
+                if(itemIndex > -1) {
+                    menuItems[itemIndex][field] = value;
+                    saveMenu();
+                }
+            }
+        });
+
+        menuEditorBody.addEventListener('click', (e) => {
+            const deleteButton = e.target.closest('.delete-dish-btn');
+            if (deleteButton) {
+                // Removed the confirm() dialog which can cause issues in this environment.
+                const id = deleteButton.dataset.id;
+                menuItems = menuItems.filter(i => i.id != id);
+                saveMenu();
+                renderMenuEditor();
+            }
+        });
+
+        const saveMenu = () => {
+            localStorage.setItem('menuItems', JSON.stringify(menuItems));
+            renderMenu(); // Update the menu on the home page after saving
+        };
+        
+        // 7. OVERVIEW
+        const renderOverview = (period = 'today') => {
+            document.getElementById('total-customers').textContent = billingHistory.length;
+            document.getElementById('total-revenue').textContent = `₹${billingHistory.reduce((sum, bill) => sum + bill.total, 0)}`;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            
+            const filteredBills = billingHistory.filter(bill => {
+                const billDate = new Date(bill.date);
+                switch(period) {
+                    case 'today':
+                        return billDate >= today;
+                    case 'weekly':
+                        const weekStart = new Date(today);
+                        weekStart.setDate(today.getDate() - 7);
+                        return billDate >= weekStart;
+                    case 'monthly':
+                        return billDate.getMonth() === now.getMonth() && billDate.getFullYear() === now.getFullYear();
+                    case 'annually':
+                         return billDate.getFullYear() === now.getFullYear();
+                }
+            });
+
+            document.getElementById('period-customers').textContent = filteredBills.length;
+            document.getElementById('period-revenue').textContent = `₹${filteredBills.reduce((sum, b) => sum + b.total, 0)}`;
+            document.getElementById('selected-period').textContent = period.charAt(0).toUpperCase() + period.slice(1);
+        };
+        
+        document.querySelectorAll('.overview-period-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.overview-period-btn').forEach(b => {
+                    b.classList.remove('border-blue-500', 'text-blue-500');
+                    b.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+                });
+                e.target.classList.add('border-blue-500', 'text-blue-500');
+                e.target.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+                renderOverview(e.target.dataset.period);
+            });
+        });
+
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check for saved theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+
+            // Render the menu once on initial load
+            renderMenu();
+
+            // Handle initial page load from URL hash
+            const initialPage = window.location.hash.substring(1) || 'home';
+            showPage(initialPage);
+        });
+    </script>
+</body>
+</html>
+
